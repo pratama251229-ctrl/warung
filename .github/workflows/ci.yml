@@ -1,0 +1,49 @@
+name: Flutter CI – Toko Farhan
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Verifikasi format kode
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analisis kode (flutter analyze)
+        run: flutter analyze
+
+      - name: Jalankan Unit Test
+        run: |
+          echo "==============================="
+          echo "   Menjalankan Unit Test..."
+          echo "==============================="
+          flutter test test/ --reporter=expanded
+
+      - name: Jalankan Integration Test
+        run: |
+          echo "==============================="
+          echo " Menjalankan Integration Test..."
+          echo "==============================="
+          flutter test integration_test/ --reporter=expanded
+
+      - name: Build Web (opsional)
+        run: flutter build web --release
